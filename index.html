@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Always &amp; Forever — для тебя</title>
+<style>
+  :root {
+    --blood: #9e1b2b;
+    --blood-bright: #c82b3f;
+    --blood-dark: #5e0c18;
+    --gold: #c8a26a;
+    --ink: #e9dfdc;
+    --muted: #a89699;
+    --paper: #1a1317;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(140, 25, 42, .28), transparent 62%),
+      radial-gradient(ellipse at 50% 100%, rgba(70, 10, 22, .35), transparent 65%),
+      #0b080b;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn, .tool, .heart-btn, .envelope { touch-action: manipulation; }
+  /* Кровавые лепестки на тёмном фоне */
+  .bg-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .bg-hearts span {
+    position: absolute;
+    bottom: -60px;
+    color: var(--blood);
+    text-shadow: 0 0 12px rgba(158, 27, 43, .6);
+    opacity: .4;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    15%  { opacity: .45; }
+    100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; }
+  }
+  .stage, .card { position: relative; z-index: 1; width: 100%; max-width: 560px; }
+  .stage { text-align: center; }
+  .tagline {
+    font-size: 12px;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 0 0 14px;
+  }
+  .env-wrap { perspective: 700px; display: inline-block; margin-bottom: 28px; }
+  .envelope {
+    position: relative;
+    width: 240px;
+    height: 165px;
+    background: linear-gradient(145deg, #2d1a20, #160e12);
+    border: 2px solid var(--gold);
+    border-radius: 6px;
+    box-shadow: 0 24px 55px rgba(0, 0, 0, .75), inset 0 0 45px rgba(0, 0, 0, .65);
+    cursor: pointer;
+    transition: transform .35s;
+  }
+  .envelope:hover { transform: translateY(-6px) rotate(-1.5deg); }
+  .envelope::after {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(200, 162, 106, .35);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .envelope .flap {
+    position: absolute;
+    top: 0; left: 0;
+    width: 0; height: 0;
+    border-left: 118px solid transparent;
+    border-right: 118px solid transparent;
+    border-top: 90px solid #241319;
+    transform-origin: top center;
+    transition: transform .6s ease;
+    z-index: 3;
+  }
+  .envelope.open .flap { transform: rotateX(180deg); }
+  .envelope .seal {
+    position: absolute;
+    top: 60px; left: 50%;
+    transform: translateX(-50%);
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, var(--blood-bright), var(--blood) 65%, var(--blood-dark));
+    border: 1px solid #d45b6b;
+    color: #f6e7e7;
+    font-size: 24px;
+    line-height: 44px;
+    box-shadow: 0 0 20px rgba(158, 27, 43, .75), inset 0 2px 5px rgba(255,255,255,.2);
+    z-index: 4;
+    transition: opacity .3s, transform .3s;
+  }
+  .envelope.open .seal { opacity: 0; transform: translateX(-50%) scale(.3); }
+  .envelope .env-text {
+    position: absolute;
+    bottom: 24px; left: 0; right: 0;
+    font-size: 12px;
+    letter-spacing: .28em;
+    color: var(--gold);
+    z-index: 2;
+  }
+  h1 { font-size: 28px; font-weight: normal; margin: 0 0 8px; color: #f0e4e0; }
+  .hint { color: var(--muted); margin: 0 0 22px; font-size: 15px; font-style: italic; }
+  .btn {
+    border: 1px solid #d45b6b;
+    border-radius: 3px;
+    padding: 13px 28px;
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: .08em;
+    color: #f8eceb;
+    background: linear-gradient(180deg, var(--blood-bright), var(--blood-dark));
+    box-shadow: 0 8px 26px rgba(158, 27, 43, .45);
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(200, 43, 63, .6); }
+  .card {
+    background: linear-gradient(180deg, #1f161b 0%, #150f13 100%);
+    border-radius: 8px;
+    padding: 36px 34px 28px;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, .8), inset 0 0 70px rgba(110, 16, 32, .18);
+    border: 1px solid #542630;
+    text-align: center;
+    animation: appear .7s ease both;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(200, 162, 106, .24);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(22px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  .mini { font-size: 34px; margin-bottom: 8px; color: var(--blood-bright); }
+  .card h1 { font-size: 29px; line-height: 1.3; }
+  .card h1 span { color: var(--blood-bright); font-style: italic; }
+  .letter {
+    font-size: 16px;
+    line-height: 1.8;
+    white-space: pre-line;
+    text-align: left;
+    background: rgba(158, 27, 43, .09);
+    border-left: 3px solid var(--blood);
+    border-radius: 2px;
+    padding: 18px 20px;
+    margin: 20px 0 24px;
+    color: var(--ink);
+  }
+  .reasons { text-align: left; }
+  .reasons h2 { font-size: 17px; font-weight: normal; color: var(--gold); margin: 0 0 10px; }
+  .reasons ul { margin: 0; padding-left: 22px; line-height: 1.85; font-size: 15px; }
+  .reasons li::marker { color: var(--blood-bright); }
+  .heart-zone { margin: 28px 0 18px; }
+  .heart-btn {
+    width: 92px; height: 92px;
+    border: 1px solid #d45b6b; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d9384d, var(--blood) 60%, var(--blood-dark));
+    color: #f8eceb; font-size: 44px; line-height: 90px;
+    cursor: pointer;
+    animation: heartbeat 2.4s ease-in-out infinite;
+    transition: transform .15s;
+  }
+  @keyframes heartbeat {
+    0%, 100% { box-shadow: 0 0 18px rgba(158, 27, 43, .5); }
+    50%      { box-shadow: 0 0 38px rgba(200, 43, 63, .85); }
+  }
+  .heart-btn:hover { transform: scale(1.07); }
+  .heart-btn:active { transform: scale(.92); }
+  .compliment { min-height: 26px; font-size: 16px; font-style: italic; color: #e8b0b8; margin: 14px 0 4px; }
+  .counter { font-size: 13px; color: var(--muted); margin: 0; }
+  .signature { font-size: 16px; font-style: italic; color: var(--gold); margin: 22px 0 16px; }
+  .now-playing { font-size: 13px; color: var(--muted); margin-bottom: 12px; letter-spacing: .03em; }
+  .toolbar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .tool {
+    background: rgba(158, 27, 43, .14);
+    border: 1px solid #5d2b34;
+    color: #e5c9c6;
+    border-radius: 3px;
+    padding: 8px 13px;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tool:hover { background: rgba(158, 27, 43, .3); border-color: var(--blood-bright); }
+  .burst-heart {
+    position: fixed;
+    pointer-events: none;
+    color: var(--blood-bright);
+    text-shadow: 0 0 12px rgba(200, 43, 63, .7);
+    z-index: 10;
+    animation: burst 1.4s ease-out forwards;
+  }
+  @keyframes burst {
+    0%   { opacity: 1; transform: translate(0, 0) scale(.6) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(var(--rot)); }
+  }
+  /* Окно редактирования */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(0, 0, 0, .78);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 20;
+  }
+  .overlay.show { display: flex; }
+  .editor {
+    background: #1b1418;
+    border: 1px solid #5d2b34;
+    border-radius: 8px;
+    padding: 24px;
+    width: 100%; max-width: 440px;
+    text-align: left;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, .85);
+  }
+  .editor h3 { margin: 0 0 14px; color: var(--gold); font-weight: normal; }
+  .editor label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 5px; }
+  .editor input, .editor textarea {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid #5d2b34; border-radius: 4px;
+    font: inherit; font-size: 14px; color: var(--ink);
+    background: #120d10;
+  }
+  .editor textarea { min-height: 90px; resize: vertical; }
+  .editor-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+  /* Адаптация под телефоны */
+  @media (max-width: 520px) {
+    body { padding: max(12px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom)); }
+    .stage, .card { max-width: 100%; }
+    .tagline { font-size: 10px; letter-spacing: .24em; margin-bottom: 10px; }
+    .env-wrap { margin-bottom: 18px; }
+    .envelope { width: 196px; height: 136px; }
+    .envelope .flap { border-left-width: 96px; border-right-width: 96px; border-top-width: 74px; }
+    .envelope .seal { top: 48px; width: 40px; height: 40px; line-height: 38px; font-size: 20px; }
+    .envelope .env-text { bottom: 18px; font-size: 11px; }
+    h1, .card h1 { font-size: 22px; }
+    .hint { font-size: 14px; margin-bottom: 16px; }
+    .btn { padding: 12px 22px; font-size: 14px; }
+    .card { padding: 24px 18px 20px; border-radius: 6px; }
+    .card::before { inset: 6px; }
+    .mini { font-size: 26px; }
+    .letter { font-size: 15px; padding: 14px; margin: 16px 0 18px; line-height: 1.7; }
+    .reasons h2 { font-size: 15px; }
+    .reasons ul { font-size: 14px; padding-left: 18px; }
+    .heart-btn { width: 76px; height: 76px; font-size: 36px; line-height: 74px; }
+    .compliment { font-size: 14px; }
+    .signature { font-size: 15px; margin: 16px 0 12px; }
+    .now-playing { font-size: 12px; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .toolbar { gap: 6px; }
+    .tool { font-size: 12px; padding: 8px 10px; }
+    .editor { padding: 18px 16px; }
+    .editor input, .editor textarea { font-size: 16px; } /* iOS не увеличивает масштаб при фокусе */
+  }
+  [hidden] { display: none !important; }
+</style>
+<meta name="theme-color" content="#0b080b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Валентинка">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" href="./icon-192.png">
+</head>
+<body>
+
+<div class="bg-hearts" id="bgHearts"></div>
+
+<section class="stage" id="intro">
+  <p class="tagline">Always &amp; Forever</p>
+  <div class="env-wrap" id="envelopeWrap">
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Открыть дневник">
+      <div class="flap"></div>
+      <div class="seal">♥</div>
+      <div class="env-text">ДНЕВНИК</div>
+    </div>
+  </div>
+  <h1 id="introTitle">В этом дневнике есть запись для тебя...</h1>
+  <p class="hint">Нажми на сургучную печать или кнопку ниже</p>
+  <button class="btn" id="openBtn">Открыть дневник ♥</button>
+</section>
+
+<main class="card" id="card" hidden>
+  <p class="tagline">Always &amp; Forever</p>
+  <div class="mini">❦</div>
+  <h1>Для тебя, <span id="herName"></span>!</h1>
+  <p class="letter" id="letterText"></p>
+
+  <div class="reasons">
+    <h2>Немного о том, почему ты особенная:</h2>
+    <ul id="reasonsList"></ul>
+  </div>
+
+  <div class="heart-zone">
+    <button class="heart-btn" id="heartBtn" aria-label="Нажми на сердечко">♥</button>
+    <p class="compliment" id="compliment">Нажми на сердечко 💗</p>
+    <p class="counter" id="counter"></p>
+  </div>
+
+  <p class="signature">С любовью, <span id="yourName"></span> ♥</p>
+  <div class="now-playing">♫ <span id="trackTitle"></span></div>
+  <div class="toolbar">
+    <button class="tool" id="musicBtn">♪ Музыка: вкл</button>
+    <button class="tool" id="prevTrackBtn" title="Предыдущий трек">⏮</button>
+    <button class="tool" id="nextTrackBtn" title="Следующий трек">⏭</button>
+    <button class="tool" id="uploadMusicBtn">🎵 Своя музыка</button>
+    <button class="tool" id="resetMusicBtn">↺ Вернуть плейлист</button>
+    <button class="tool" id="downloadBtn" hidden>💾 Скачать с музыкой</button>
+    <button class="tool" id="editBtn">✏️ Изменить текст</button>
+  </div>
+  <audio id="customAudio" loop preload="auto"></audio>
+<script type="application/json" id="tracksData">[{"title":"Веня Д'ркин — Мечта моя","src":"./tracks/01-mechta.mp3"},{"title":"itzice, k1n1ch — Спать с тобой","src":"./tracks/02-spat.m4a"},{"title":"ssshhhiiittt! — Танцы","src":"./tracks/03-tantsy.m4a"},{"title":"Castanets — You Are The Blood (Hotline Miami 2 OST)","src":"./tracks/04-blood.mp3"}]</script>
+  <input type="file" id="musicFile" accept="audio/*" hidden>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="editor">
+    <h3>Настроить валентинку</h3>
+    <label>Её имя</label>
+    <input id="inHerName" type="text" maxlength="40">
+    <label>Твоё имя</label>
+    <input id="inYourName" type="text" maxlength="40">
+    <label>Письмо</label>
+    <textarea id="inLetter"></textarea>
+    <label>Причины (по одной на строку)</label>
+    <textarea id="inReasons"></textarea>
+    <div class="editor-actions">
+      <button class="tool" id="cancelBtn">Отмена</button>
+      <button class="btn" id="saveBtn" style="padding:9px 18px;font-size:14px">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ====== ЗДЕСЬ МОЖНО ЗАДАТЬ ИМЕНА И ТЕКСТ СРАЗУ В ФАЙЛЕ ======
+const CONFIG = {
+  herName: "солнышко",
+  yourName: "твой Пушкин",
+  letter: "Привет! 🩷\n\nСегодня я просто хотел(а) сказать, что ты делаешь мои дни чуточку светлее. С тобой даже обычный разговор становится любимым воспоминанием.\n\nСпасибо, что ты есть. Хочу, чтобы в этом году у тебя было как можно больше поводов улыбаться — и чтобы часть из них была со мной ☺️",
+  reasons: [
+    "У тебя удивительно тёплая улыбка",
+    "Ты умеешь сделать день лучше одним сообщением",
+    "С тобой можно быть собой и не притворяться",
+    "Ты очень внимательная и умеешь слушать",
+    "Просто ты — и это самое классное 💗"
+  ]
+};
+// ===========================================================
+
+const STORAGE_KEY = "valentinka_data_v1";
+const COMPLIMENTS = [
+  "Ты — моё любимое «просто так» 💗",
+  "С тобой даже тишина приятная ✨",
+  "Ты светлее всех остальных ☀️",
+  "Мне повезло тебя знать 🍀",
+  "Улыбка = ты = всё хорошо 😊",
+  "Хочется обнимать тебя каждый день 🤗",
+  "Ты невероятно классная, правда 🌷",
+  "Если бы можно было выбрать снова — выбрал(а) бы тебя ♥",
+  "Ты делаешь мир чуточку добрее 🕊️",
+  "Просто помни: ты очень любимая 💕",
+  "Always and forever — даже когда мир темнеет 🌙",
+  "Если бы мне пришлось выбирать снова, я нашёл(а) бы тебя в каждой жизни 🕯️"
+];
+
+let clicks = 0;
+let musicOn = true;
+let audioCtx = null;
+let musicTimer = null;
+let noteIndex = 0;
+const MELODY = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46,
+                523.25, 659.25, 783.99, 1046.5, 987.77, 783.99, 659.25, 587.33];
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      return Object.assign({}, CONFIG, parsed);
+    }
+  } catch (e) {}
+  return Object.assign({}, CONFIG);
+}
+let data = loadData();
+
+function render() {
+  document.getElementById("herName").textContent = data.herName;
+  document.getElementById("yourName").textContent = data.yourName;
+  document.getElementById("letterText").textContent = data.letter;
+  const list = document.getElementById("reasonsList");
+  list.innerHTML = "";
+  data.reasons.forEach(function (r) {
+    if (r.trim()) {
+      const li = document.createElement("li");
+      li.textContent = r.trim();
+      list.appendChild(li);
+    }
+  });
+}
+
+function spawnBurst(originX, originY, count) {
+  if (window.innerWidth < 600) count = Math.max(4, Math.round(count * 0.6));
+  const glyphs = ["♥", "💗", "💕", "♥", "✨"];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.className = "burst-heart";
+    el.textContent = glyphs[i % glyphs.length];
+    el.style.left = originX + "px";
+    el.style.top = originY + "px";
+    el.style.fontSize = (16 + Math.random() * 18) + "px";
+    el.style.setProperty("--dx", (Math.random() * 260 - 130) + "px");
+    el.style.setProperty("--dy", (-90 - Math.random() * 170) + "px");
+    el.style.setProperty("--rot", (Math.random() * 80 - 40) + "deg");
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1500);
+  }
+}
+
+function makeBgHearts() {
+  const wrap = document.getElementById("bgHearts");
+  const count = window.innerWidth < 600 ? 10 : 20;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.textContent = "♥";
+    el.style.left = (Math.random() * 100) + "%";
+    el.style.fontSize = (12 + Math.random() * 22) + "px";
+    el.style.animationDuration = (9 + Math.random() * 11) + "s";
+    el.style.animationDelay = (-Math.random() * 18) + "s";
+    wrap.appendChild(el);
+  }
+}
+
+function playNote(freq) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.05, audioCtx.currentTime + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.5);
+}
+
+const customAudio = document.getElementById("customAudio");
+const TRACKS = JSON.parse(document.getElementById("tracksData").textContent || "[]");
+let trackIndex = 0;
+let customUrl = customAudio.getAttribute("src") || null;
+let selectedFile = null;
+
+function updateMusicBtn() {
+  document.getElementById("musicBtn").textContent = musicOn ? "♪ Музыка: вкл" : "♪ Музыка: выкл";
+}
+
+function updateTrackLabel() {
+  const label = document.getElementById("trackTitle");
+  const isCustom = customUrl && !TRACKS.some(function (t) { return t.src === customUrl; });
+  if (!TRACKS.length) {
+    label.textContent = isCustom && selectedFile ? "Ваш трек: " + selectedFile.name : "Музыка не добавлена";
+    return;
+  }
+  label.textContent = isCustom && selectedFile ? "Ваш трек: " + selectedFile.name : TRACKS[trackIndex].title;
+}
+
+function loadTrack(index, autoplay) {
+  if (!TRACKS.length) return;
+  if (customUrl && customUrl.indexOf("blob:") === 0) URL.revokeObjectURL(customUrl);
+  customUrl = null;
+  selectedFile = null;
+  document.getElementById("uploadMusicBtn").textContent = "🎵 Своя музыка";
+  document.getElementById("downloadBtn").hidden = true;
+  trackIndex = (index + TRACKS.length) % TRACKS.length;
+  customAudio.src = TRACKS[trackIndex].src;
+  customAudio.volume = 0.75;
+  updateTrackLabel();
+  if (autoplay && musicOn) customAudio.play().catch(function () {});
+}
+
+function startMusic() {
+  if (customAudio.getAttribute("src")) {
+    customAudio.play().catch(function () {
+      musicOn = false;
+      updateMusicBtn();
+    });
+    return;
+  }
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    playNote(MELODY[noteIndex++ % MELODY.length]);
+    musicTimer = setInterval(function () {
+      playNote(MELODY[noteIndex++ % MELODY.length]);
+    }, 520);
+  } catch (e) {
+    musicOn = false;
+  }
+  updateMusicBtn();
+}
+
+function stopMusic() {
+  clearInterval(musicTimer);
+  customAudio.pause();
+  updateMusicBtn();
+}
+
+function toggleMusic() {
+  musicOn = !musicOn;
+  if (musicOn) startMusic();
+  else stopMusic();
+}
+
+function shortName(name) {
+  return name.length > 22 ? name.slice(0, 20) + "…" : name;
+}
+
+document.getElementById("uploadMusicBtn").addEventListener("click", function () {
+  document.getElementById("musicFile").click();
+});
+
+document.getElementById("musicFile").addEventListener("change", function (e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  selectedFile = file;
+  if (customUrl && customUrl.indexOf("blob:") === 0) URL.revokeObjectURL(customUrl);
+  customUrl = URL.createObjectURL(file);
+  customAudio.src = customUrl;
+  customAudio.volume = 0.75;
+  document.getElementById("downloadBtn").hidden = false;
+  document.getElementById("uploadMusicBtn").textContent = "🎵 " + shortName(file.name);
+  updateTrackLabel();
+  clearInterval(musicTimer);
+  musicOn = true;
+  startMusic();
+});
+
+document.getElementById("prevTrackBtn").addEventListener("click", function () {
+  loadTrack(trackIndex - 1, true);
+});
+document.getElementById("nextTrackBtn").addEventListener("click", function () {
+  loadTrack(trackIndex + 1, true);
+});
+
+document.getElementById("resetMusicBtn").addEventListener("click", function () {
+  stopMusic();
+  document.getElementById("musicFile").value = "";
+  musicOn = true;
+  loadTrack(0, true);
+});
+
+// Собирает отдельный HTML-файл со встроенной музыкой и текущим текстом —
+// его можно отправить одной кнопкой, всё работает офлайн.
+function buildStandaloneHtml(dataUrl) {
+  const clone = document.documentElement.cloneNode(true);
+  const audio = clone.querySelector("#customAudio");
+  audio.setAttribute("src", dataUrl);
+  clone.querySelector("#intro").removeAttribute("hidden");
+  clone.querySelector("#card").setAttribute("hidden", "");
+  clone.querySelector("#envelope").classList.remove("open");
+  clone.querySelector("#overlay").classList.remove("show");
+  clone.querySelector("#bgHearts").innerHTML = "";
+  clone.querySelector("#uploadMusicBtn").textContent = "🎵 Своя музыка";
+  clone.querySelector("#resetMusicBtn").removeAttribute("hidden");
+  clone.querySelector("#downloadBtn").setAttribute("hidden", "");
+  let html = "<!doctype html>\n" + clone.outerHTML;
+  html = html.replace(/const CONFIG = \{[\s\S]*?\n\};/,
+    "const CONFIG = " + JSON.stringify(data, null, 2) + ";");
+  html = html.replace(/let musicOn = (true|false);/, "let musicOn = true;");
+  return html;
+}
+
+document.getElementById("downloadBtn").addEventListener("click", function () {
+  if (!selectedFile) return;
+  const reader = new FileReader();
+  reader.onload = function () {
+    const html = buildStandaloneHtml(reader.result);
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "valentinka_s_muzykoy.html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+  };
+  reader.readAsDataURL(selectedFile);
+});
+
+function openLetter() {
+  const env = document.getElementById("envelope");
+  if (env.classList.contains("open")) return;
+  env.classList.add("open");
+  if (musicOn && customAudio.getAttribute("src")) customAudio.play().catch(function () {});
+  const rect = env.getBoundingClientRect();
+  setTimeout(function () {
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+    document.getElementById("intro").hidden = true;
+    document.getElementById("card").hidden = false;
+  }, 620);
+}
+
+// События
+document.getElementById("openBtn").addEventListener("click", openLetter);
+document.getElementById("envelope").addEventListener("click", openLetter);
+document.getElementById("envelope").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openLetter(); }
+});
+
+document.getElementById("heartBtn").addEventListener("click", function (e) {
+  const r = e.currentTarget.getBoundingClientRect();
+  spawnBurst(r.left + r.width / 2, r.top + r.height / 2, 10);
+  clicks++;
+  document.getElementById("compliment").textContent = COMPLIMENTS[(clicks - 1) % COMPLIMENTS.length];
+  document.getElementById("counter").textContent =
+    clicks === 1 ? "1 сердечко ♥" : clicks + " сердечек отправлено тебе ♥";
+});
+
+document.getElementById("musicBtn").addEventListener("click", toggleMusic);
+
+const overlay = document.getElementById("overlay");
+document.getElementById("editBtn").addEventListener("click", function () {
+  document.getElementById("inHerName").value = data.herName;
+  document.getElementById("inYourName").value = data.yourName;
+  document.getElementById("inLetter").value = data.letter;
+  document.getElementById("inReasons").value = data.reasons.join("\n");
+  overlay.classList.add("show");
+});
+document.getElementById("cancelBtn").addEventListener("click", function () {
+  overlay.classList.remove("show");
+});
+document.getElementById("saveBtn").addEventListener("click", function () {
+  data.herName = document.getElementById("inHerName").value.trim() || CONFIG.herName;
+  data.yourName = document.getElementById("inYourName").value.trim() || CONFIG.yourName;
+  data.letter = document.getElementById("inLetter").value.trim() || CONFIG.letter;
+  data.reasons = document.getElementById("inReasons").value.split("\n");
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  render();
+  overlay.classList.remove("show");
+});
+
+if (!customUrl && TRACKS.length) {
+  customAudio.src = TRACKS[0].src;
+  customAudio.volume = 0.75;
+}
+makeBgHearts();
+render();
+updateTrackLabel();
+updateMusicBtn();
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
